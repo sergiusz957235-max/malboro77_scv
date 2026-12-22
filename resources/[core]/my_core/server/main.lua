@@ -17,6 +17,15 @@ local function decodeJson(value)
     return nil
 end
 
+local function normalizeNeed(value)
+    value = tonumber(value)
+    if not value or value ~= value then
+        return Config.needs.startingValue
+    end
+
+    return math.floor(math.max(0, math.min(100, value)))
+end
+
 local function makePlayer(row, identifier)
     return {
         id = row.id,
@@ -27,11 +36,25 @@ local function makePlayer(row, identifier)
         gender = row.gender,
         cash = row.cash,
         bank = row.bank,
+        hunger = normalizeNeed(row.hunger),
+        thirst = normalizeNeed(row.thirst),
         job = row.job,
         job_grade = row.job_grade,
         position = decodeJson(row.position),
         skin = decodeJson(row.skin),
     }
+end
+
+local function syncPlayer(source, player)
+    local data = {
+        cash = player.cash,
+        bank = player.bank,
+        hunger = player.hunger,
+        thirst = player.thirst,
+    }
+
+    Player(source).state:set('my_core:playerData', data, true)
+    TriggerClientEvent('my_core:client:playerUpdated', source, data)
 end
 
 local function getSafeName(value)
@@ -90,10 +113,12 @@ local function savePlayer(source)
 
     local position = getPlayerPosition(source) or player.position
     MySQL.update.await(
-        'UPDATE characters SET cash = ?, bank = ?, job = ?, job_grade = ?, position = ? WHERE id = ? AND identifier = ?',
+        'UPDATE characters SET cash = ?, bank = ?, hunger = ?, thirst = ?, job = ?, job_grade = ?, position = ? WHERE id = ? AND identifier = ?',
         {
             player.cash,
             player.bank,
+            player.hunger,
+            player.thirst,
             player.job,
             player.job_grade,
             position and json.encode(position) or nil,
@@ -117,7 +142,7 @@ lib.callback.register('my_core:server:loadCharacter', function(source)
     end
 
     local row = MySQL.single.await(
-        'SELECT id, identifier, firstname, lastname, dob, gender, cash, bank, job, job_grade, position, skin FROM characters WHERE identifier = ? LIMIT 1',
+        'SELECT id, identifier, firstname, lastname, dob, gender, cash, bank, hunger, thirst, job, job_grade, position, skin FROM characters WHERE identifier = ? LIMIT 1',
         { identifier }
     )
 
@@ -126,6 +151,7 @@ lib.callback.register('my_core:server:loadCharacter', function(source)
     end
 
     players[source] = makePlayer(row, identifier)
+    syncPlayer(source, players[source])
     TriggerEvent('my_core:server:characterLoaded', source, players[source])
     return { status = 'loaded', player = players[source] }
 end)
@@ -167,7 +193,7 @@ lib.callback.register('my_core:server:createCharacter', function(source, input)
 
     local position = Config.defaultSpawn
     local id = MySQL.insert.await(
-        'INSERT INTO characters (identifier, firstname, lastname, dob, gender, cash, bank, job, job_grade, position) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+        'INSERT INTO characters (identifier, firstname, lastname, dob, gender, cash, bank, hunger, thirst, job, job_grade, position) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
         {
             identifier,
             firstname,
@@ -176,6 +202,8 @@ lib.callback.register('my_core:server:createCharacter', function(source, input)
             gender,
             Config.startingCash,
             Config.startingBank,
+            Config.needs.startingValue,
+            Config.needs.startingValue,
             Config.defaultJob,
             Config.defaultJobGrade,
             json.encode(position),
@@ -191,12 +219,15 @@ lib.callback.register('my_core:server:createCharacter', function(source, input)
         gender = gender,
         cash = Config.startingCash,
         bank = Config.startingBank,
+        hunger = Config.needs.startingValue,
+        thirst = Config.needs.startingValue,
         job = Config.defaultJob,
         job_grade = Config.defaultJobGrade,
         position = position,
         skin = nil,
     }
     players[source] = player
+    syncPlayer(source, player)
     TriggerEvent('my_core:server:characterLoaded', source, player)
 
     return { success = true, player = player }
@@ -222,6 +253,7 @@ exports('AddMoney', function(source, account, amount)
     end
 
     player[account] = player[account] + amount
+    syncPlayer(source, player)
     return true
 end)
 
@@ -241,7 +273,49 @@ exports('RemoveMoney', function(source, account, amount)
     end
 
     player[account] = player[account] - amount
+    syncPlayer(source, player)
     return true
+end)
+
+AddEventHandler('ox_inventory:usedItem', function(playerSource, itemName)
+    local player = players[tonumber(playerSource)]
+    if not player then
+        return
+    end
+
+    if itemName == 'water' then
+        player.thirst = normalizeNeed(player.thirst + Config.needs.waterRestore)
+    elseif itemName == 'bread' then
+        player.hunger = normalizeNeed(player.hunger + Config.needs.breadRestore)
+    else
+        return
+    end
+
+    syncPlayer(tonumber(playerSource), player)
+end)
+
+CreateThread(function()
+    while true do
+        Wait(Config.needs.decayInterval)
+
+        for source, player in pairs(players) do
+            player.hunger = normalizeNeed(player.hunger - Config.needs.decayAmount)
+            player.thirst = normalizeNeed(player.thirst - Config.needs.decayAmount)
+            syncPlayer(source, player)
+        end
+    end
+end)
+
+CreateThread(function()
+    while true do
+        Wait(Config.needs.damageInterval)
+
+        for source, player in pairs(players) do
+            if player.hunger == 0 or player.thirst == 0 then
+                TriggerClientEvent('my_core:client:needsDamage', source, Config.needs.damageAmount)
+            end
+        end
+    end
 end)
 
 exports('SetJob', function(source, job, grade)

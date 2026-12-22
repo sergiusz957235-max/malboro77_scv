@@ -80,6 +80,17 @@ return {
 		},
 	},
 
+	['bread'] = {
+		label = 'Chleb',
+		weight = 200,
+		client = {
+			anim = 'eating',
+			prop = 'burger',
+			usetime = 2500,
+			notification = 'Zjadłeś chleb'
+		}
+	},
+
 	['sprunk'] = {
 		label = 'Sprunk',
 		weight = 350,
@@ -175,7 +186,7 @@ return {
 	},
 
 	['water'] = {
-		label = 'Water',
+		label = 'Woda',
 		weight = 500,
 		client = {
 			status = { thirst = 200000 },
@@ -183,7 +194,7 @@ return {
 			prop = { model = `prop_ld_flow_bottle`, pos = vec3(0.03, 0.03, 0.02), rot = vec3(0.0, 0.0, -1.5) },
 			usetime = 2500,
 			cancel = true,
-			notification = 'You drank some refreshing water'
+			notification = 'Napoiłeś się wodą'
 		}
 	},
 

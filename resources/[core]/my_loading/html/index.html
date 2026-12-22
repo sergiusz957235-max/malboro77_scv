@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Malboro77 RP</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main class="screen">
+        <div class="ambient ambient-one"></div>
+        <div class="ambient ambient-two"></div>
+        <section class="content">
+            <div class="brand">
+                <span class="brand-mark">M77</span>
+                <span class="eyebrow">MIASTO TWORZY HISTORIE</span>
+            </div>
+            <h1>Malboro<span>77</span> RP</h1>
+            <p class="tagline">Twoja historia zaczyna się tutaj.</p>
+
+            <div class="loading">
+                <div class="loading-label"><span>ŁADOWANIE ŚWIATA</span><span id="progress-label">0%</span></div>
+                <div class="progress-track"><div id="progress-bar" class="progress-bar"></div></div>
+            </div>
+
+            <aside class="tips">
+                <span class="eyebrow">SZYBKIE SKRÓTY</span>
+                <div><kbd>F1</kbd><kbd>ALT</kbd><span>Interakcje</span></div>
+                <div><kbd>TAB</kbd><span>Ekwipunek</span></div>
+                <div><kbd>/mdt</kbd><span>Tablet</span></div>
+            </aside>
+        </section>
+        <footer><span>ROLEPLAY • POLSKA SPOŁECZNOŚĆ</span><span>PRZYGOTUJ SIĘ NA NOWY ROZDZIAŁ</span></footer>
+    </main>
+    <script>
+        const progressBar = document.getElementById('progress-bar');
+        const progressLabel = document.getElementById('progress-label');
+
+        window.addEventListener('message', ({ data }) => {
+            if (data.eventName !== 'loadProgress') return;
+            const progress = Math.max(0, Math.min(1, Number(data.loadFraction) || 0));
+            const percent = Math.round(progress * 100);
+            progressBar.style.width = `${percent}%`;
+            progressLabel.textContent = `${percent}%`;
+        });
+    </script>
+</body>
+</html>

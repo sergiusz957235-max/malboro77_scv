@@ -1,6 +1,27 @@
 local characterLoaded = false
 local creatorOpen = false
 
+RegisterNetEvent('my_core:client:playerUpdated', function(data)
+    if type(data) ~= 'table' then
+        return
+    end
+
+    LocalPlayer.state:set('my_core:playerData', data, false)
+end)
+
+RegisterNetEvent('my_core:client:needsDamage', function(amount)
+    if type(amount) ~= 'number' or amount <= 0 or amount ~= math.floor(amount) then
+        return
+    end
+
+    local ped = PlayerPedId()
+    if IsEntityDead(ped) then
+        return
+    end
+
+    SetEntityHealth(ped, math.max(0, GetEntityHealth(ped) - amount))
+end)
+
 local function isFiniteNumber(value)
     return type(value) == 'number' and value == value
         and value ~= math.huge and value ~= -math.huge

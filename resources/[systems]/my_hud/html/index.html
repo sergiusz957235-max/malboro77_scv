@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Malboro77 RP HUD</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main id="hud" class="hud" aria-label="Status postaci">
+        <section class="status-panel">
+            <div class="wallet">
+                <div class="balance">
+                    <span class="eyebrow">GOTÓWKA</span>
+                    <strong id="cash">$0</strong>
+                </div>
+                <div class="balance">
+                    <span class="eyebrow">BANK</span>
+                    <strong id="bank">$0</strong>
+                </div>
+            </div>
+            <div class="status-list">
+                <div class="status-item">
+                    <div class="status-heading"><span>ZDROWIE</span><strong id="health-value">100%</strong></div>
+                    <div class="meter"><span id="health-bar" class="meter-fill health"></span></div>
+                </div>
+                <div class="status-item">
+                    <div class="status-heading"><span>PANCERZ</span><strong id="armor-value">0%</strong></div>
+                    <div class="meter"><span id="armor-bar" class="meter-fill armor"></span></div>
+                </div>
+                <div class="status-item">
+                    <div class="status-heading"><span>GŁÓD</span><strong id="hunger-value">100%</strong></div>
+                    <div class="meter"><span id="hunger-bar" class="meter-fill hunger"></span></div>
+                </div>
+                <div class="status-item">
+                    <div class="status-heading"><span>PRAGNIENIE</span><strong id="thirst-value">100%</strong></div>
+                    <div class="meter"><span id="thirst-bar" class="meter-fill thirst"></span></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="vehicle" class="vehicle-panel" aria-label="Prędkościomierz">
+            <div class="speed">
+                <strong id="speed-value">0</strong>
+                <span>KM/H</span>
+            </div>
+            <div class="fuel">
+                <div class="fuel-heading"><span>PALIWO</span><strong id="fuel-value">0%</strong></div>
+                <div class="meter"><span id="fuel-bar" class="meter-fill fuel-fill"></span></div>
+            </div>
+        </section>
+    </main>
+    <script src="script.js"></script>
+</body>
+</html>
