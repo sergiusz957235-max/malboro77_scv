@@ -4,12 +4,6 @@ version: 1.0.0
 author: sergiusz957235-max
 description: Standalone FiveM server. The project repository must be publicly accessible to txAdmin.
 
-variables:
-  dbHost: localhost
-  dbUsername: root
-  dbPassword: ""
-  dbName: null
-
 tasks:
   - action: download_github
     src: sergiusz957235-max/malboro77_scv
