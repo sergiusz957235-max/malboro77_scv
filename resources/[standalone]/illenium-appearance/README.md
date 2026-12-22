@@ -1,0 +1,433 @@
+# illenium-appearance
+
+A replacement for clothing resources for various frameworks
+
+<div align='center'><h1><a href='https://docs.illenium.dev/free-resources/illenium-appearance/installation/'>Documentation</a></h3></div>
+<br>
+
+<img src="https://i.imgur.com/ltLSMmh.png" alt="illenium-appearance with Tattoos" />
+
+Discord: https://discord.illenium.dev
+
+**Note:** Do **NOT** use the `main` branch as it will most likely be broken for you. NO SUPPORT WILL BE PROVIDED IF YOU USE IT. Only use the [latest release](https://github.com/iLLeniumStudios/illenium-appearance/releases/latest)
+
+## Supported Frameworks
+
+- [Qbox](https://github.com/Qbox-project/qbx_core) (qbx_core): native support, works with `setr qbx:enablebridge false`
+- [qb-core](https://github.com/qbcore-fivem/qb-core): legacy; QBCore is no longer developed for FiveM upstream
+- [ESX Legacy](https://github.com/esx-framework/esx_core) (es_extended 1.16+)
+- [ox_core](https://github.com/overextended/ox_core)
+
+The framework is detected once at startup, in this order: `qbx_core`, `ox_core`, `es_extended`, `qb-core` (only started resources count). To force one, set a replicated convar before starting the resource, e.g. `setr illenium:framework qbx` (`qbx`, `qb`, `esx` or `ox`).
+
+## Dependencies
+
+- [oxmysql](https://github.com/overextended/oxmysql) (import the `sql/*.sql` files once; columns added by later versions are created automatically at startup)
+- [ox_lib](https://github.com/overextended/ox_lib)
+- One of the frameworks above
+- [ox_target](https://github.com/overextended/ox_target) or [qb-target](https://github.com/qbcore-fivem/qb-target) (Optional)
+
+The ped models, tattoos and hair fades in `shared/peds.lua`, `shared/tattoos.lua` and `game/constants.lua` include DLC content up to game build 3889 (The Kortz Center Heist), checked against the game's own data on that build. Clients only have the content of the build the server enforces, so set `sv_enforceGameBuild` to at least the build that added an entry (e.g. 3095 for The Chop Shop tattoos, 3407 for Agents of Sabotage peds, 3889 for The Kortz Center Heist peds). On lower builds these entries still show in the menus, but picking such a ped keeps the current model and such tattoos and fades are not drawn.
+
+## Updating
+
+Upgrading from 5.x: follow [MIGRATION.md](MIGRATION.md). Changes per version: [CHANGELOG.md](CHANGELOG.md).
+
+`shared/defaults.lua` gives every setting added to `shared/config.lua` since v5.7.0 its shipped value when your config file does not have it, so a `shared/config.lua` kept from an older version still starts and behaves like the defaults (for example `Config.PurchaseRequiresStore = true`). Values your config sets are never changed; for settings tables (`Config.ClothingItems`, `Config.Thumbnails`, ...) only missing keys are added. Compare your file with the new `shared/config.lua` to see and change the new settings.
+
+## Framework notes
+
+### Qbox
+
+- Uses `qbx_core` exports directly; the qb bridge is not required.
+- Boss-managed outfits use the `isboss` flag of the job / gang grade and integrate with `qbx_management`.
+- Starting apartments (`qbx_properties` with `characters.startingApartment = true` in `qbx_core/config/client.lua`): character creation opens after the apartment is picked (`qbx_properties` triggers `qb-clothes:client:CreateFirstCharacter`). Without `qbx_spawn`, or with starting apartments off, `qbx_core` triggers the same event.
+- Character deletion: `qbx_core` deletes the rows listed in `characterDataTables` (`qbx_core/config/server.lua`). Keep `{'playerskins', 'citizenid'}` and `{'player_outfits', 'citizenid'}` in that list (both are there by default). `player_outfit_codes` has no `citizenid` column, so it cannot be listed there. To remove a deleted character's share codes with its outfits, add a foreign key once:
+
+  ```sql
+  DELETE FROM player_outfit_codes WHERE outfitid NOT IN (SELECT id FROM player_outfits);
+  ALTER TABLE player_outfit_codes ADD CONSTRAINT fk_player_outfit_codes_outfit
+      FOREIGN KEY (outfitid) REFERENCES player_outfits (id) ON DELETE CASCADE;
+  ```
+
+### qb-core
+
+- `qb-apartments` and `qb-houses` depend on `qb-clothing` and will not start without it. Uncomment `provide "qb-clothing"` at the end of `fxmanifest.lua`, or remove `'qb-clothing'` from their `fxmanifest.lua` dependencies (do not run a real `qb-clothing` alongside).
+- `qb-multicharacter` previews: the stock resource spawns a random freemode model when the saved model is a name, so previews only get dressed when the model matches. To fix it, change `model = model ~= nil and tonumber(model) or false` in `qb-multicharacter/client.lua` (`cDataPed`) to `model = model ~= nil and (tonumber(model) or joaat(model)) or false`.
+- `qbcore.sql` (and qb-clothing) create a `player_outfits` table with a different schema. Drop or rename it before importing `sql/player_outfits.sql`; illenium-appearance reports the outdated table at startup instead of changing it.
+- qb-prison's release (`qb-clothes:loadPlayerSkin`) reloads the saved skin.
+
+### ESX
+
+- If you do not use `esx_skin`, import `sql/esx_users_skin.sql` to add the `users.skin` column (MariaDB).
+- Job `onDuty` is respected for on-duty-only clothing rooms. Boss = grade named `boss`, or the highest grade of the job.
+- `/skin` opens the ped menu (same as `/pedmenu`, same `Config.PedMenuGroup`) when `esx_skin` is not running.
+- Second job (`job2` extensions, `esx:setJob2`): when the player has a `job2`, it counts as an extra job for `jobs` lists in `Config.Peds`, `Config.Blacklist`, `Config.Whitelist` and per-store lists. Job outfits and clothing rooms still use the main job only.
+
+#### esx_skin / skinchanger
+
+illenium-appearance replaces `esx_skin` and `skinchanger`: it handles their events and exports while `esx_skin` is not running, without any setting. Skins stay in illenium-appearance's format; the skins it hands out also carry skinchanger's flat fields (`sex`, `tshirt_1`, `helmet_1`, `hair_1`, ...), and skins in skinchanger's format are converted.
+
+- Events: `esx_skin:openMenu`, `openRestrictedMenu`, `openSaveableMenu`, `openSaveableRestrictedMenu`, `getLastSkin`, `setLastSkin`, `playerRegistered`, `resetFirstSpawn`, `esx_skin:save`, `skinchanger:loadSkin`, `loadClothes`, `getSkin` (returns the current look), `loadDefaultModel`, and the `esx_skin:getPlayerSkin` server callback.
+- `skinchanger` client exports: `GetSkin`, `LoadSkin`, `LoadClothes`.
+- `esx_skin` server exports, with esx_skin's arguments and callbacks: `GetSkin`, `ValidateSkin`, `SaveSkin` (whole, or only the `clothes`, `outfit` or `barber` fields, saved like the `setPlayerAppearance` export), `SaveOutfit` (esx_property's wardrobe; an outfit change, so the free save rules below apply) and `BeginSkinEdit` (opens an edit window of `Config.PedMenuEditWindow` seconds). Saves are refused while a required appearance is set.
+- Not provided: the `skinchanger` `GetData` / `GetMaxVals` / `Change` exports (esx_skin's own menu uses them) and esx_skin's backpack weight (`SetBackpackCapacity`).
+
+The `esx_skin:save` event follows the free save rules below (clothes only outside character creation and the ped menu): any client can send it.
+
+Resources that list `esx_skin` or `skinchanger` in their `dependencies` (`esx_barbershop`, `esx_clotheshop`, older `esx_multicharacter`) do not start without them. For those, uncomment this line at the end of `fxmanifest.lua`; it also makes `GetResourceState("esx_skin")` and `GetResourceState("skinchanger")` report illenium-appearance's state:
+
+```lua
+provides { "esx_skin", "skinchanger" }
+```
+
+### ox_core
+
+- Group types `job` and `gang` map to jobs and gangs; "on duty" means the job is the player's active group.
+- Boss = highest grade of the group, or any grade granted the `manageOutfits` group permission (`exports.ox_core:SetGroupPermission(group, grade, "manageOutfits", "allow")`). Bosses manage job outfits with `/bossmanagedoutfits` (as on ESX).
+- Shop prices are charged in the ox_inventory `money` item.
+- Character IDs in allow-lists and blacklists (`citizenid` fields) are compared as strings.
+
+## Features
+
+- Everything from standalone fivem-appearance
+- UI from OX Lib
+- Player outfits, optionally saved with hair and makeup (`Config.OutfitsIncludeHairAndMakeup`; the overlays are listed in `Config.OutfitHeadOverlays`, share codes copy them, boss-managed outfits never change hair or makeup)
+- Rename, delete (with confirmation) and share player outfits: share codes, or hand a copy to a player within 8 m who accepts it (`Config.OutfitSharing`)
+- Optional outfit bag items (`Config.OutfitBag`, see [Outfit bag](#outfit-bag))
+- Optional clothing as inventory items (`Config.ClothingItems`, see [Clothing items](#clothing-items)): shops sell each piece, items are worn by using them, outfits and wardrobes only use owned pieces
+- Rank based Clothing Rooms for Jobs / Gangs
+- Boss-managed Job / Gang outfits (`Config.BossManagedOutfits`) with a minimum and optional maximum rank
+- Job / Gang locked Stores
+- Per-store prices (`cost` on `Config.Stores` entries)
+- Tattoo's Support (with `Config.ChargePerTattoo`, tattoos removed before saving or when closing the menu are refunded)
+- Optional ped selection in clothing shops (`Config.EnablePedsInClothingShops`)
+- Hair Textures
+- Polyzone Support
+- Ped Menu command (/pedmenu, also /skin on ESX without esx_skin) (Configurable)
+- Reload Skin command (/reloadskin)
+- Improved code quality
+- Plastic Surgeons
+- qb-target Support
+- Skin migration support (qb-clothing / old fivem-appearance / esx_skin)
+- Player specific outfit locations (Restricted via CitizenID)
+- Makeup Secondary Color
+- Blacklist / Limit Components & Props to certain Jobs / Gangs (optionally from a minimum grade) / CitizenIDs / ACEs / Discord roles (Allows you to have VIP clothing on your Server)
+- Blacklist / Limit Peds to certain Jobs / Gangs (optionally from a minimum grade) / CitizenIDs / ACEs / Discord roles
+- Whitelist Components & Props globally (`shared/whitelist.lua`) or per store (`blacklist` / `whitelist` on `Config.Stores` entries)
+- Persist Job / Gang Clothes on reconnects / logout
+- Themes Support (Default & QBCore provided out of the box)
+- Disable Components / Props Entirely (Clothing as items support)
+- Automatic arms for the picked jacket / top, preventing the "torso bug" (`Config.AutoArms`, addon tops via `Config.AutoArmsOverrides`)
+- Clothing groups: extra menu sections that step only through configured drawables of a component / prop (`Config.ClothingGroups`)
+- Saved appearances and outfits remember the clothing collection of each drawable (on FiveM clients with ped collection natives), so they stay correct when addon clothing packs are added or removed
+- Editor camera extras (all opt-in): a soft key light on the ped (`Config.CameraLight`), poses (idle, arms out, hands up; `Config.CameraPoses`), right-drag to turn the ped (`Config.CameraTurnPed`) and an eased camera when the menu opens and closes (`Config.CameraEaseDuration`). Dragging tilts the orbit camera up and down; Shift + drag moves the view up and down
+- Optional clothing thumbnails in the menu (`Config.Thumbnails`, see [Clothing thumbnails](#clothing-thumbnails))
+- Editor extras (all opt-in, when the UI variant supports them):
+  - Outfits inside the clothing editor (`Config.OutfitsInEditor`): wear a saved or job / gang outfit, save the current look as a new outfit or overwrite one (same checks and `Config.MaxOutfits` as the outfit menu)
+  - Starter outfits offered during character creation (`Config.StarterOutfits`): members of `adminGroup` add their current look or delete entries with `/starteroutfits`; import `sql/starter_outfits.sql`
+  - "Random outfit" button: random legs, shoes, undershirt and top, a hat and glasses by chance, only in sections the menu edits, respecting blacklists, whitelists and the tracker (`Config.RandomOutfit`)
+  - Face codes (`Config.FaceImportExport`): copy the face (heritage, features, overlays, hair, eyes) as text and paste it back, in character creation, the surgeon and the ped menu
+
+## UI variants
+
+The menu UI is chosen per server. `web/dist/index.html` is a loader that opens the variant in `web/dist/<variant>/`:
+
+- `Config.UI = "default"` in `shared/config.lua`, or the replicated convar `setr illenium-appearance:ui <variant>` in `server.cfg` (it takes priority over `Config.UI`). An unknown variant falls back to `default`.
+- Shipped variants:
+  - `default`: the illenium-appearance UI.
+  - `chase`: ported from [chase5m/illenium-appearance](https://github.com/chase5m/illenium-appearance) (MIT; `web/dist/chase/LICENSE` and `NOTICE`).
+  - `murderface`: ported from [fruitmob/murderface-appearance](https://github.com/fruitmob/murderface-appearance) (MIT; `web/dist/murderface/LICENSE` and `NOTICE`).
+- Optional features (orbit camera, random outfit, thumbnails, clothing items, ...) are used only when the config enables them and the running variant reports support for them; a variant that lacks one simply does not show it.
+- The UI sources and the NUI contract for custom variants are in [illenium-appearance-source](https://github.com/iLLeniumStudios/illenium-appearance-source) (`docs/nui-contract.md`). A custom variant goes in its own `web/dist/<name>/` folder.
+
+## Permission gates (peds, blacklist, whitelist)
+
+Entries in `Config.Peds.pedConfig`, `Config.Blacklist`, `Config.Whitelist` and the per-store `blacklist` / `whitelist` lists can be limited to players matching any of these keys (see the comments in `shared/blacklist.lua`):
+
+```lua
+{
+    drawables = { 10, 11 },
+    jobs = { "mechanic", police = 2 },   -- any mechanic grade, police from grade 2 (minimum grade; ox_core grades start at 1)
+    gangs = { ballas = 1 },              -- same forms as jobs (on ESX the job doubles as the gang)
+    aces = { "illenium.vip" },
+    citizenids = { "ABC12345" },
+    discordRoles = { "123456789012345678" }, -- Discord role ids, as strings
+}
+```
+
+The plain list form (`jobs = { "police" }`, any grade) keeps working. Grade rules use the framework's grade level (`job.grade.level`; ESX `job.grade`, including `job2` when a job2 extension is installed).
+
+### Discord roles
+
+Roles are resolved on the server, cached per player (fetched on join, refreshed in the background after `Config.Discord.refreshMinutes`) and only the role ids your configs reference are sent to the client when a menu opens. Nothing is looked up when no entry uses `discordRoles`. Providers (`Config.Discord.provider`, `"auto"` tries them in this order):
+
+1. [Badger_Discord_API](https://github.com/JaredScar/Badger_Discord_API) (`GetDiscordRoles`), when started
+2. [zdiscord](https://github.com/zfbx/zdiscord) (`getRoles`), when started
+3. `"http"`: a bot token against the Discord API (`GET /guilds/{guildId}/members/{userId}`). Set `Config.Discord.guildId`, invite the bot to that server and put the token in `server.cfg` (never with `setr`, never in `shared/config.lua`, which is sent to clients):
+
+   ```
+   set illenium-appearance:discordToken "your-bot-token"
+   ```
+
+   Requests run one at a time and honour Discord's rate limit headers; a rejected token (HTTP 401/403) stops further lookups until the resource restarts.
+
+Players without a Discord account linked to FiveM have no roles.
+
+## Appearance save rules
+
+The server never stores the client's appearance as is. Every save keeps only the known sections and at most 60000 bytes of JSON, and saves of one character run one after the other. Only a wrong top-level shape (no model, components or props that are not lists, a section of the wrong type) rejects a save; unusable entries inside a section are dropped and invalid optional fields fall back to defaults, so data from older versions, ESX skinchanger conversions and qb-clothing migrations still saves. Tattoo entries are identified by zone and name only.
+
+| Save path | What is stored |
+| --- | --- |
+| Character creation (`saveAppearance` while the character has no saved appearance with a model) | The submitted look. Model: freemode, or a `Config.Peds` ped the player may use when `Config.NewCharacterSections.Ped` is on. Tattoos: see below. |
+| Ped menu (`saveAppearance` within `Config.PedMenuEditWindow` seconds of `/pedmenu` or `/skin` for that player and character; one save) | The submitted look. Model: freemode, the saved model, or a `Config.Peds` ped the player may use. Tattoos: see below. |
+| Any other free save (`saveAppearance`: outfit changes, `qb-clothing:client:openMenu`, `esx_skin:openSaveableMenu` / `openSaveableRestrictedMenu` for existing characters; `esx_skin:save`) | The saved appearance with the submitted components (except components 0 and 2, head and hair, on freemode peds) and props. The model must be the saved one, or one the character has its own saved look for (qb-core, Qbox and ox_core keep one per model: outfits of another model). With `Config.OutfitsIncludeHairAndMakeup`, hair and the `Config.OutfitHeadOverlays` overlays may also take the values of one of the character's saved outfits. |
+| Clothing shop (`purchaseAppearance`) | Saved appearance + components (except freemode head / hair) and props. Another model only with `Config.EnablePedsInClothingShops` and a ped the player may use (then all components). |
+| Barber | Saved appearance + hair (and component 2), every head overlay, eye colour. |
+| Plastic surgeon | Saved appearance + head blend (heritage) and face features. |
+| Tattoo shop | Saved appearance + tattoos: kept if already owned or paid in this visit (`Config.ChargePerTattoo`), any `Config.Tattoos` entry when the shop charges a flat price. |
+
+- Tattoos in creation and the ped menu: owned, paid in this visit, or any `Config.Tattoos` entry when `Config.ChargePerTattoo` is off (in creation also only with `Config.NewCharacterSections.Tattoos`). Unknown tattoos are dropped; hashes, collections and labels always come from `Config.Tattoos` (or the saved copy of an owned tattoo). With `Config.RCoreTattoosCompatibility` saves keep the saved `tattoos` field untouched.
+- Purchases are refused (nothing charged) when the player is not at a `Config.Stores` store of that type, the shop type is unknown, or the barber / surgeon / tattoo model differs from the saved freemode model. Without OneSync the server cannot see the player's position: the location check is skipped and the default price is charged. Set `Config.PurchaseRequiresStore = false` when other resources open the shops at their own locations.
+- A character without a saved appearance that buys in a shop is saved with the creation rules.
+- With `Config.ClothingItems`, a changed clothing piece also needs an item outside creation and the ped menu: free saves keep it only when it is free or in the inventory, clothing shops charge it per piece (see [Clothing items](#clothing-items)).
+- While another resource forces a look (`setRequiredAppearance`), the player's own saves and purchases are refused.
+- The ped menu grant is used by the target's next save, whichever it is: an outfit change from the ped menu's own context menu uses it up (run `/pedmenu` again).
+- Peds gated by jobs, gangs, aces, citizen ids or Discord roles are checked on the server with the same rules as the menus.
+- When the server stores something other than what the player submitted (changes outside the sections this path may change, unpaid or unknown tattoos, a refused model), the player is told once and the stored look is re-applied on the client (`illenium-appearance:client:setPlayerAppearance`). A refused paid purchase puts back the look from before the shop. Nothing is re-applied when nothing was dropped.
+
+## Integration API
+
+### Client events
+
+All are local events: listen with `AddEventHandler`.
+
+```lua
+-- The appearance editor opened. config: the sections it shows (ped, components, tattoos, ...), storeIndex, enableExit
+AddEventHandler("illenium-appearance:client:customizationStarted", function(config) end)
+
+-- The editor closed. saved: false when the player left without saving. A shop purchase may still be refused
+-- after saved = true (not enough money); use shopPurchased for completed purchases.
+-- Fires before the editor's own callback, so a callback that opens the editor again fires customizationStarted after it.
+AddEventHandler("illenium-appearance:client:customizationEnded", function(saved) end)
+
+-- An appearance was put on the player ped (not by the editor). appearance: the full appearance the ped now has.
+-- source: "load" (character loaded), "reloadSkin", "outfit", "uniform" (boss-managed outfit), "jobOutfit",
+-- "export" (client export setPlayerAppearance), "server" (server export setPlayerAppearance, or the server putting back
+-- the stored look after it changed or refused a save),
+-- "required" / "requiredCleared" (server export setRequiredAppearance), "clothingItem" (a clothing item put on or taken off)
+AddEventHandler("illenium-appearance:client:appearanceApplied", function(appearance, source) end)
+```
+
+### Client exports
+
+```lua
+local appearanceResource = exports["illenium-appearance"]
+
+appearanceResource:isPlayerCustomizing() -- true while the editor is open
+appearanceResource:getPedTattoos() -- tattoos on the player ped: { [zone] = { tattoo, ... } }
+appearanceResource:setPlayerAppearance(appearance) -- puts an appearance on the player ped (not saved); fires appearanceApplied
+appearanceResource:getPedAppearance(ped) -- also getPedModel, getPedComponents, getPedProps, getPedHeadBlend, getPedFaceFeatures, getPedHeadOverlays, getPedHair
+appearanceResource:startPlayerCustomization(function(appearance)
+    -- appearance: the saved look, nil when the player left without saving. Save it yourself.
+    -- Does not open (and never calls back) while a required appearance is set, unless enableExit = false.
+end, { components = true, props = true, enableExit = true })
+appearanceResource:getGroupOutfits(groupName, groupType) -- outfits of a job / gang ("job" or "gang") the player belongs to, nil otherwise
+appearanceResource:openGroupOutfits(groupName, groupType) -- opens the work outfit menu of that group; returns whether it opened
+```
+
+### Server exports
+
+```lua
+local appearanceResource = exports["illenium-appearance"]
+
+-- Saved appearance. A number is a player's server id; a string is a character identifier
+-- (citizenid, the ESX identifier, the ox_core charId as a string). model (optional, not on ESX): the appearance saved for that model.
+local appearance = appearanceResource:getPlayerAppearance(source)
+local stored = appearanceResource:getPlayerAppearance("ABC12345")
+
+-- Validates and saves a full appearance for the player's current character, then puts it on the ped.
+-- An optional editor the player has open is closed without saving first; during character creation the ped is left alone
+-- (the player's creation save follows).
+-- With Config.ClothingItems the look is stored whole: pieces the player holds as items are taken out of the inventory,
+-- owned pieces it replaces go back to the inventory, any other piece is worn without being owned (lost once replaced).
+-- For temporary looks (uniforms, prison clothes) prefer setRequiredAppearance, which never touches the saved look.
+-- Returns true, or false and a reason: "no_player", "no_character", "invalid_appearance", "too_large", "save_failed".
+local ok, reason = appearanceResource:setPlayerAppearance(source, appearance)
+
+-- Forces pieces on the player's current character until cleared, e.g. a prison uniform. Any section may be left out
+-- (model included); the given ones go on top of the saved appearance:
+appearanceResource:setRequiredAppearance(source, {
+    components = {
+        { component_id = 4, drawable = 3, texture = 7 },
+        { component_id = 11, drawable = 5, texture = 0 },
+    },
+})
+appearanceResource:setRequiredAppearance(source, nil) -- clears it and puts the saved appearance back
+appearanceResource:getRequiredAppearance(source) -- the forced pieces, or nil
+
+-- The player's next own save within `seconds` may change model, face, hair and tattoos (as the ped menu allows),
+-- e.g. for a resource that runs its own character creation.
+appearanceResource:allowAppearanceEdit(source, 60)
+```
+
+While a required appearance is set:
+
+- It is never saved. The player's own saves are refused (outfit changes, editor saves; shops do not charge), so clearing it brings back the saved appearance.
+- Shops, the ped menu, outfits and job outfits do not open or apply ("Appearance locked"). Character creation still opens.
+- `/reloadskin`, character load and `setPlayerAppearance` put the saved appearance back with the required pieces on top. Persisted uniforms are not reapplied.
+- It ends when cleared with `nil`, when the player switches to another character or leaves, or when `illenium-appearance` restarts. After a restart, set it again from your resource.
+
+### Shop purchase events
+
+After a successful purchase in a clothing, barber, tattoo or surgeon shop (not the ped menu), two local events fire, e.g. for clothes-as-items scripts:
+
+```lua
+-- client
+AddEventHandler("illenium-appearance:client:shopPurchased", function(data)
+    -- data.shopType: "clothing" | "barber" | "tattoo" | "surgeon"
+    -- data.storeIndex: index into Config.Stores, or nil when the shop was opened by another resource
+    -- data.previousAppearance: look when the shop was opened; data.appearance: the purchased look
+end)
+
+-- server (src = the buyer)
+AddEventHandler("illenium-appearance:server:shopPurchased", function(src, data)
+    -- data.price: the amount charged; data.storeIndex: the store resolved on the server (nil = default prices)
+    -- data.previousAppearance: the saved look before the purchase, read from the database
+    -- data.appearance: the saved look (the shop's sections merged into previousAppearance, see "Appearance save rules")
+    -- data.changedPieces: { { kind = "component" | "prop", id, previous, current }, ... } clothes that differ between the two
+    -- data.clothingItems (Config.ClothingItems only): { bought, taken, returned = { item metadata, ... }, price }:
+    -- pieces bought (now worn), taken out of the inventory (now worn) and given back to the inventory; price: the pieces' part of data.price
+end)
+```
+
+Both are plain local events: register them with `AddEventHandler`, not `RegisterNetEvent`, otherwise clients could fake the server one. Every field of the server event comes from the server itself; the client event's appearances are the client's view.
+
+### qs-inventory
+
+When `qs-inventory` is started, the editor calls its `setInClothing(true)` export when it opens and `setInClothing(false)` when it closes (also when `illenium-appearance` stops). That way, trying clothes on does not create clothing items.
+
+## Outfit bag
+
+With `Config.OutfitBag.enabled = true`, using the `item` (default `outfit_bag`) opens the player outfit menu anywhere. Set `outfitItem` (e.g. `"packed_outfit"`) to add "Pack Outfit" to the outfit menu: it gives an item holding a copy of a saved outfit's clothes, and using that item puts them on (hair and makeup stay as they are). Packing needs the `item` in the inventory when one is set. The inventory is detected automatically (the first one started); set `Config.Inventory` when more than one is installed.
+
+ox_inventory (`ox_inventory/data/items.lua`; `consume = 0` is required, it makes ox_inventory report the use to illenium-appearance without removing the item):
+
+```lua
+['outfit_bag'] = {
+    label = 'Outfit Bag',
+    weight = 1000,
+    stack = false,
+    consume = 0,
+    description = 'Change into one of your saved outfits',
+},
+['packed_outfit'] = {
+    label = 'Packed Outfit',
+    weight = 500,
+    stack = false,
+    consume = 0,
+},
+```
+
+qb-inventory, codem-inventory and core_inventory on qb-core (`qb-core/shared/items.lua`); qs-inventory uses the same fields in `qs-inventory/shared/items.lua`. `unique = true` keeps each packed outfit in its own slot with its own metadata:
+
+```lua
+outfit_bag = { name = 'outfit_bag', label = 'Outfit Bag', weight = 1000, type = 'item', image = 'outfit_bag.png', unique = true, useable = true, shouldClose = true, description = 'Change into one of your saved outfits' },
+packed_outfit = { name = 'packed_outfit', label = 'Packed Outfit', weight = 500, type = 'item', image = 'packed_outfit.png', unique = true, useable = true, shouldClose = true, description = 'A packed outfit' },
+```
+
+ESX (qs-inventory, codem-inventory or core_inventory, registered as usable items through ESX):
+
+```sql
+INSERT INTO `items` (`name`, `label`, `weight`) VALUES ('outfit_bag', 'Outfit Bag', 1), ('packed_outfit', 'Packed Outfit', 1);
+```
+
+### esx_inventory
+
+ESX's default inventory (`esx_inventory`, es_extended's own player inventory) keeps one count per item name and no item metadata. With it, only the outfit bag `item` works (add it to the `items` table as above); `outfitItem` (packed outfits) and [clothing items](#clothing-items) need metadata, so they stay disabled and the server console says so. "auto" picks `esx_inventory` last, after every inventory with metadata.
+
+## Clothing items
+
+With `Config.ClothingItems.enabled = true` every piece of clothing (one drawable + texture of a component or prop) is an item. Import `sql/player_worn_clothing.sql` and define the item below; the inventory is detected like for the [outfit bag](#outfit-bag). Leave `enabled = false` and nothing changes.
+
+- **One item for every piece.** `Config.ClothingItems.item` (default `illenium_clothing`) is the only item; its metadata, always written by the server, says which piece it is: `{ model, kind = "component" | "prop", slotId, drawable, texture, collection, localIndex, label, description }`. One generic item needs one definition per inventory instead of seventeen, and the label ("Top #20 (1)") and description ("Fits male characters") show in the inventory. Addon pieces keep their collection, so they survive addon packs being added or removed.
+- **Worn pieces are on the ped, not in the inventory.** The server records per character and ped model which worn pieces are owned items. Whatever replaces an owned piece (a purchase, another item, an outfit, the ped menu, another resource's save), the replaced piece goes back to the inventory; when the inventory is full it is kept and handed back on the next save or login.
+- **Clothing shops** charge the store price (`Config.ClothingCost` / the store's `cost`) once plus `Config.ClothingItems.prices` for every changed piece. Pieces already in the inventory are taken from it instead of being bought; free pieces cost nothing.
+- **Free pieces** (`Config.ClothingItems.freePieces`, per model): never need an item, e.g. the starter clothes (drawable 0) and "nothing worn" pieces; the arms (component 3) are free as a whole because they follow the top. The last listed drawable of a slot is what taking a piece off puts on; props come off to "none". Models without an entry (peds) have no clothing items.
+- **Using an item** puts it on (only for the model it was made for); the piece worn before goes back to the inventory. `/clothing` (`Config.ClothingItems.command`) lists the worn pieces to take off and opens the **wardrobe**: the clothing editor limited to owned and free pieces (also in the outfit menus).
+- **Outfits and every other free save** (outfit menu, outfit bag, `qb-clothing` / `esx_skin` menus of other resources) keep a changed piece only when it is free or in the inventory (it is then taken out); the rest stays as it was and the player is told which pieces are missing. Job and gang uniforms are never saved, so they need no items.
+- **Character creation and the ped menu** stay free. With `grantOnCreation` the pieces picked in creation are owned; otherwise they are worn but disappear once replaced. With `ownExistingClothes` (default) a character seen for the first time owns what it wears, so enabling the feature on a live server takes nothing away.
+- **Dropping or trading** only concerns items in the inventory, never worn pieces: take a piece off first. Saves by other resources or admins through the `setPlayerAppearance` server export take matching items out of the inventory and give replaced owned pieces back; other writes that replace an owned worn piece are reconciled at the next save or login: the piece goes back to the inventory.
+- **Blacklists and whitelists** (global and per store) also apply on the server: a clothing shop does not sell pieces its editor would hide from the player.
+
+ox_inventory (`ox_inventory/data/items.lua`; `consume = 0` is required: illenium-appearance takes the item out itself, only when the piece was put on). Identical pieces stack. Don't reuse the name `clothing`: ox_inventory handles an item called `clothing` itself (expecting its own metadata) and never passes it on, and several recipes already define one.
+
+```lua
+['illenium_clothing'] = {
+    label = 'Clothing',
+    weight = 200,
+    stack = true,
+    consume = 0,
+    description = 'A piece of clothing',
+},
+```
+
+qb-inventory, codem-inventory and core_inventory on qb-core (`qb-core/shared/items.lua`); qs-inventory uses the same fields in `qs-inventory/shared/items.lua`. `unique = true` is required: these inventories stack items of one name without comparing metadata.
+
+```lua
+illenium_clothing = { name = 'illenium_clothing', label = 'Clothing', weight = 200, type = 'item', image = 'clothing.png', unique = true, useable = true, shouldClose = true, description = 'A piece of clothing' },
+```
+
+ESX (qs-inventory, codem-inventory or core_inventory, registered as a usable item through ESX; not [esx_inventory](#esx_inventory), which stores no item metadata):
+
+```sql
+INSERT INTO `items` (`name`, `label`, `weight`) VALUES ('illenium_clothing', 'Clothing', 1);
+```
+
+qs-inventory and core_inventory ship their own clothing-as-items systems: keep those off for the pieces illenium-appearance manages.
+
+## Clothing thumbnails
+
+With `Config.Thumbnails.enabled = true`, the menu shows images of the drawables of every component and prop: a strip around the current drawable and a grid of all of them. Only the freemode peds (`mp_m_freemode_01`, `mp_f_freemode_01`) have thumbnails. A missing image falls back to the drawable number, so a partial image set works.
+
+**Images inside this resource** (`source = "url"`, the default `url`): put them in `thumbnails/<gender>/<type>/<id>/<drawable>_<texture>.webp` in the resource folder, e.g. `thumbnails/male/component/11/5_0.webp` for male top 5 and `thumbnails/female/prop/0/12_0.webp` for female hat 12. Every file in `thumbnails/` is served, so `.png` or `.jpg` work too (change the extension in `url`). With `perTexture = false` (default) only `<drawable>_0` images are needed. Restart the resource after adding images: FiveM only serves files that existed when the resource started.
+
+**Another location**: any URL template works, e.g. another resource's `https://cfx-nui-my_images/clothes/{gender}/{id}/{drawable}.png`. Tokens: `{resource}`, `{gender}` (`male`/`female`), `{type}` (`component`/`prop`), `{id}`, `{drawable}`, `{texture}`, `{textureSuffix}` (`""` for texture 0, else `_<texture>`). Only point it at images you are allowed to use.
+
+**[uz_AutoShot](https://github.com/uz-scripts/uz_AutoShot)** (Apache-2.0) captures the images in game:
+
+1. Install uz_AutoShot (folder name exactly `uz_AutoShot`) and `ensure screenshot-basic` then `ensure uz_AutoShot` in server.cfg.
+2. Run `/shotmaker` in game, pick the clothing and prop categories, capture both genders. Set `Customize.CaptureAllTextures = true` in its `Customize.lua` first if you want an image per texture.
+3. Restart uz_AutoShot so FiveM serves the new files (`restart uz_AutoShot`).
+4. Set `Config.Thumbnails = { enabled = true, source = "uz_AutoShot", perTexture = false }` (`perTexture = true` when you captured all textures).
+
+illenium-appearance reads the folder and format through uz_AutoShot's `getShotsBaseURL` / `getPhotoFormat` exports and its file layout (`shots/<gender>/<component id>/<drawable>.png`, `shots/<gender>/prop_<prop id>/<drawable>.png`); uz_AutoShot must be started.
+
+## New Preview (with Tattoos)
+
+https://streamable.com/qev2h7
+
+## Tests
+
+`tests/spec` holds unit specs for the server logic: save validation and save rules, shop purchases with the store check, the tattoo ledger, clothing items, outfits (save, rename, codes, sharing) and permission gates. `tests/support/cfx.lua` loads the resource's real shared and server files into a fake FiveM server with stubbed natives, ox_lib, an in-memory oxmysql, ox_inventory and the framework cores. No game or database is needed.
+
+- With [busted](https://lunarmodules.github.io/busted/) on Lua 5.4 (what CI runs, `.github/workflows/lua-tests.yml`): run `busted` from the repository root.
+- Without Lua, with [Bun](https://bun.sh): `cd tests && bun install && bun run test` runs the same specs on fengari, a Lua VM in JavaScript. Pass part of a file name to run only some specs, e.g. `bun run test clothing`.
+- With only a Lua 5.3 / 5.4 interpreter: `lua tests/support/run_specs.lua tests/spec/validation_spec.lua` (list the spec files).
+
+`tests/package.json` sits in `tests/` on purpose: FiveM's yarn builder runs `yarn install` for any resource that has a `package.json` at its root.
+
+## Documentation
+
+Read the docs here: https://docs.illenium.dev
+
+## Credits
+- Original Script: https://github.com/pedr0fontoura/fivem-appearance
+- Tattoo's Support: https://github.com/franfdezmorales/fivem-appearance
+- Last Maintained Fork for QB: https://github.com/mirrox1337/aj-fivem-appearance
+- Shop-scoped appearance saves: https://github.com/ma3iich/pure_appearance (MIT); save validation ideas and the Lua test environment approach: https://github.com/Heritage-RP/hrp-illenium-appearance (MIT, DrHurel)
+- Camera ideas (key light, tilt, ped turn, poses): https://github.com/B0STRA/bostra_appearance and https://github.com/WolfForce-azo/wf_appearance (MIT); camera ease: https://github.com/nexdonk/illenium-appearance (MIT)
+- Thumbnail capture: https://github.com/uz-scripts/uz_AutoShot (Apache-2.0, used as an optional separate resource)
+- Random outfit: ported from https://github.com/Heritage-RP/hrp-illenium-appearance (621be2f, DrHurel, MIT); starter outfits idea: https://github.com/MasiahTech/Citgo-Appearance-V2; face code idea: https://github.com/sylvair/illenium-appearance-x-FiveMFaces (both reimplemented)
+- UI variants: `chase` ported from https://github.com/chase5m/illenium-appearance (MIT, see `web/dist/chase/LICENSE` and `NOTICE`); `murderface` ported from https://github.com/fruitmob/murderface-appearance (MIT, see `web/dist/murderface/LICENSE` and `NOTICE`)

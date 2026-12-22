@@ -1,0 +1,725 @@
+Locales["fr"] = {
+    UI = {
+        modal = {
+            save = {
+                title = "Enregistrer",
+                description = "Vos modifications seront enregistrées"
+            },
+            exit = {
+                title = "Quitter",
+                description = "Aucun changement ne sera enregistré"
+            },
+            accept = "Oui",
+            decline = "Non"
+        },
+        ped = {
+            title = "Ped",
+            model = "Modèle"
+        },
+        randomize = "Apparence aléatoire",
+        headBlend = {
+            title = "Héritage",
+            shape = {
+                title = "Visage",
+                firstOption = "Père",
+                secondOption = "Mère",
+                mix = "Mix"
+            },
+            skin = {
+                title = "Peau",
+                firstOption = "Père",
+                secondOption = "Mère",
+                mix = "Mix"
+            },
+            race = {
+                title = "Race",
+                shape = "Visage",
+                skin = "Peau",
+                mix = "Mix"
+            }
+        },
+        faceFeatures = {
+            title = "Caractéristiques du visage",
+            nose = {
+                title = "Nez",
+                width = "Largeur",
+                height = "Hauteur",
+                size = "Taille",
+                boneHeight = "Hauteur",
+                boneTwist = "Torsion",
+                peakHeight = "Hauteur maximale"
+            },
+            eyebrows = {
+                title = "Sourcils",
+                height = "Hauteur",
+                depth = "Profondeur"
+            },
+            cheeks = {
+                title = "Joues",
+                boneHeight = "Hauteur",
+                boneWidth = "Largeur 1",
+                width = "Largeur 2"
+            },
+            eyesAndMouth = {
+                title = "Yeux et bouche",
+                eyesOpening = "Ouverture des yeux",
+                lipsThickness = "Épaisseur des lèvres"
+            },
+            jaw = {
+                title = "Mâchoire",
+                width = "Largeur",
+                size = "Taille"
+            },
+            chin = {
+                title = "Menton",
+                lowering = "Abaissement",
+                length = "Longueur",
+                size = "Taille",
+                hole = "Taille du Creux"
+            },
+            neck = {
+                title = "Cou",
+                thickness = "Épaisseur"
+            }
+        },
+        headOverlays = {
+            title = "Apparence",
+            hair = {
+                title = "Cheveux",
+                style = "Style",
+                color = "Couleur",
+                highlight = "Highlight",
+                texture = "Texture",
+                fade = "Fade"
+            },
+            opacity = "Opacité",
+            style = "Style",
+            color = "Couleur",
+            secondColor = "Couleur de base",
+            blemishes = "Imperfections",
+            beard = "Barbe",
+            eyebrows = "Sourcils",
+            ageing = "Vieillissement",
+            makeUp = "Maquillage",
+            blush = "Blush",
+            complexion = "Complexion",
+            sunDamage = "Dégâts du soleil",
+            lipstick = "Lipstick",
+            moleAndFreckles = "Taches de rousseur",
+            chestHair = "Poils du torse",
+            bodyBlemishes = "Imperfections corporelles",
+            eyeColor = "Couleur des yeux"
+        },
+        components = {
+            title = "Vêtements",
+            drawable = "Drawable",
+            texture = "Texture",
+            mask = "Masque",
+            upperBody = "Haut du Corps",
+            lowerBody = "Bas du Corps",
+            bags = "Sacs et parachute",
+            shoes = "Chaussures",
+            scarfAndChains = "Écharpe et chaînes",
+            shirt = "T-Shirt",
+            bodyArmor = "Body armor",
+            decals = "Decals",
+            jackets = "Vestes",
+            head = "Tête"
+        },
+        props = {
+            title = "Props",
+            drawable = "Drawable",
+            texture = "Texture",
+            hats = "Chapeaux et casques",
+            glasses = "Lunettes",
+            ear = "Accessoires d'oreille",
+            watches = "Montres",
+            bracelets = "Bracelets"
+        },
+        tattoos = {
+            title = "Tattoos",
+            items = {
+                ZONE_TORSO = "Torso",
+                ZONE_HEAD = "Tête",
+                ZONE_LEFT_ARM = "Bras gauche",
+                ZONE_RIGHT_ARM = "Bras droit",
+                ZONE_LEFT_LEG = "Jambe gauche",
+                ZONE_RIGHT_LEG = "Jambe droite"
+            },
+            apply = "Appliquer",
+            delete = "Supprimer",
+            deleteAll = "Supprimer tous les tatouages",
+            opacity = "Opacité",
+            preview = "Aperçu"
+        },
+        editor = {
+            title = "Personnaliser",
+            subtitle = "Ton personnage",
+            search = "Rechercher...",
+            selectedOnly = "Afficher la sélection uniquement",
+            none = "Aucun",
+            noResults = "Aucune option correspondante",
+            textures = "Couleur & texture",
+            camera = "Caméra",
+            cameraBody = "Corps",
+            cameraHead = "Visage",
+            cameraBottom = "Jambes",
+            rotateLeft = "Tourner à gauche",
+            rotateRight = "Tourner à droite",
+            turnAround = "Se retourner",
+            clothes = "Vêtements",
+            clothesHead = "Chapeau",
+            clothesBody = "Haut",
+            clothesBottom = "Pantalon",
+            confirm = "Confirmer",
+            saving = "Enregistrement…",
+            back = "Retour",
+            categories = "Catégories",
+            dismiss = "Fermer",
+            loadFailed = "Impossible de charger l'apparence",
+            updateFailed = "Impossible de mettre à jour l'apparence",
+            tattooDeclined = "Le tatouage n'a pas pu être acheté",
+            exit = "Quitter"
+        },
+        camera = {
+            light = "Lumière",
+            pose = "Pose",
+            poses = {
+                none = "Debout",
+                idle = "Détendu",
+                armsOut = "Bras écartés",
+                handsUp = "Mains en l'air"
+            },
+            resetView = "Réinitialiser la vue",
+            hint = "Glisser : orbite & inclinaison · Maj + glisser : hauteur · Molette : zoom",
+            hintTurnPed = "Clic droit + glisser : tourner"
+        },
+        thumbnails = {
+            browse = "Parcourir",
+            close = "Fermer",
+            none = "Aucun"
+        },
+        outfits = {
+            title = "Tenues",
+            empty = "Aucune tenue pour ce ped pour l'instant",
+            apply = "Porter",
+            update = "Remplacer par le look actuel",
+            save = "Enregistrer le look actuel",
+            namePlaceholder = "Nom de la tenue",
+            count = "%d / %d enregistrées",
+            sources = {
+                player = "Enregistrée",
+                job = "Métier",
+                gang = "Gang",
+                starter = "Départ"
+            },
+            saved = "Tenue enregistrée",
+            updated = "Tenue mise à jour",
+            errors = {
+                limit = "Tu ne peux plus enregistrer de tenues",
+                exists = "Une tenue porte déjà ce nom",
+                invalid = "Entre un nom (50 caractères max.)",
+                failed = "La tenue n'a pas pu être enregistrée",
+                apply = "Cette tenue ne peut pas être portée ici"
+            }
+        },
+        starterOutfits = {
+            title = "Tenues de départ",
+            description = "Choisis une tenue pour commencer"
+        },
+        randomOutfit = "Tenue aléatoire",
+        clothingItems = {
+            worn = "Porté",
+            owned = "Possédé",
+            free = "Gratuit",
+            buy = "Acheter $%d",
+            missing = "Non possédé",
+            ownedOnly = "Possédés uniquement",
+            takeOff = "Retirer",
+            cart = "Nouvelles pièces",
+            cartEmpty = "Aucune nouvelle pièce",
+            fromInventory = "Depuis l'inventaire",
+            storeFee = "Frais du magasin",
+            total = "Total",
+            missingWarning = "%d pièce(s) que tu ne possèdes pas seront remises en place à l'enregistrement"
+        },
+        faceCode = {
+            title = "Code visage",
+            export = "Exporter le visage",
+            import = "Importer un visage",
+            copy = "Copier",
+            copied = "Copié",
+            apply = "Appliquer",
+            placeholder = "Colle un code visage",
+            imported = "Visage importé",
+            errors = {
+                json = "Ce n'est pas un code visage",
+                version = "Ce code visage provient d'une autre version",
+                shape = "Ce code visage est incomplet",
+                range = "Ce code visage contient des valeurs non autorisées sur ce serveur"
+            }
+        }
+    },
+    outfitManagement = {
+        title = "Gestion de tenues",
+        jobText = "Gérer les tenues pour le travail",
+        gangText = "Gérer les tenues pour le gang"
+    },
+    cancelled = {
+        title = "Personnalisation annulée",
+        description = "Personnalisation non enregistrée"
+    },
+    saveRejected = {
+        title = "Non enregistré",
+        description = "Ces modifications ne peuvent pas être enregistrées ici"
+    },
+    saveFailed = {
+        title = "Non enregistré",
+        description = "Ton apparence n'a pas pu être enregistrée, rien n'a été facturé"
+    },
+    clothingItems = {
+        slots = {
+            component_0 = "Tête",
+            component_1 = "Masque",
+            component_2 = "Cheveux",
+            component_3 = "Bras",
+            component_4 = "Pantalon",
+            component_5 = "Sac",
+            component_6 = "Chaussures",
+            component_7 = "Accessoire",
+            component_8 = "Sous-vêtement haut",
+            component_9 = "Gilet pare-balles",
+            component_10 = "Décalcomanie",
+            component_11 = "Haut",
+            prop_0 = "Chapeau",
+            prop_1 = "Lunettes",
+            prop_2 = "Oreillette",
+            prop_6 = "Montre",
+            prop_7 = "Bracelet"
+        },
+        fitsMale = "Pour personnages masculins",
+        fitsFemale = "Pour personnages féminins",
+        fitsModel = "Pour %s",
+        worn = {
+            title = "Vêtements",
+            description = "Tu as enfilé %s"
+        },
+        takenOff = {
+            title = "Vêtements",
+            description = "%s est retourné dans ton inventaire"
+        },
+        cannotTakeOff = {
+            title = "Vêtements",
+            description = "%s ne peut pas être retiré"
+        },
+        wrongModel = {
+            title = "Taille incompatible",
+            description = "Cette pièce est faite pour un autre corps"
+        },
+        alreadyWorn = {
+            title = "Vêtements",
+            description = "Tu portes déjà ceci"
+        },
+        missing = {
+            title = "Vêtements manquants",
+            description = "Tu ne possèdes pas : %s"
+        },
+        blocked = {
+            title = "Pas à vendre",
+            description = "Tu ne peux pas acheter : %s"
+        },
+        inventoryFull = {
+            title = "Inventaire plein",
+            description = "%d vêtement(s) te seront rendus quand tu auras de la place"
+        },
+        menu = {
+            help = "Retirer des vêtements ou ouvrir ta garde-robe",
+            title = "Vêtements",
+            wardrobe = "Garde-robe",
+            wardrobeDescription = "Enfile des vêtements que tu possèdes",
+            wardrobeBlocked = "Tu ne peux pas te changer pour le moment",
+            takeOff = "Retirer %s",
+            nothingWorn = "Tu ne portes aucun vêtement"
+        }
+    },
+    requiredAppearance = {
+        title = "Apparence verrouillée",
+        description = "Tu ne peux pas changer ton apparence pour le moment"
+    },
+    outfits = {
+        import = {
+            title = "Entrer le code de la tenue",
+            menuTitle = "Importer la tenue",
+            description = "Importer une tenue à partir d'un code de partage",
+            name = {
+                label = "Nom de la tenue",
+                placeholder = "Une belle tenue",
+                default = "Tenue importée"
+            },
+            code = {
+                label = "Code de la tenue"
+            },
+            success = {
+                title = "Tenue importée",
+                description = "Vous pouvez maintenant changer de tenue en utilisant le menu des tenues"
+            },
+            failure = {
+                title = "Échec de l'importation",
+                description = "Code de tenue non valide"
+            }
+        },
+        generate = {
+            title = "Générer un code de tenue",
+            description = "Générer un code de tenue pour le partage",
+            failure = {
+                title = "Quelque chose s'est mal passé",
+                description = "La génération du code a échoué pour la tenue"
+            },
+            success = {
+                title = "Code de tenue généré",
+                description = "Voici votre code de tenue"
+            }
+        },
+        save = {
+            menuTitle = "Enregistrer la tenue actuelle",
+            menuDescription = "Enregistrer votre tenue actuelle en tant que tenue %s",
+            description = "Enregistrer votre tenue actuelle",
+            title = "Nommez votre tenue",
+            managementTitle = "Détails de gestion des tenues",
+            name = {
+                label = "Nom de la tenue",
+                placeholder = "Tenue très cool"
+            },
+            gender = {
+                label = "Genre",
+                male = "Homme",
+                female = "Femme"
+            },
+            rank = {
+                label = "Rang minimum",
+                maxLabel = "Rang maximum",
+                maxDescription = "Optionnel, laisse vide pour tous les rangs à partir du minimum",
+                invalid = {
+                    title = "Échec de l'enregistrement",
+                    description = "Le rang maximum ne peut pas être inférieur au rang minimum"
+                }
+            },
+            failure = {
+                title = "Échec de l'enregistrement",
+                description = "Une tenue avec ce nom existe déjà"
+            },
+            limit = {
+                title = "Échec de l'enregistrement",
+                description = "Tu ne peux pas avoir plus de %s tenues enregistrées"
+            },
+            invalid = {
+                title = "Échec de l'enregistrement",
+                description = "La tenue n'a pas pu être enregistrée sous ce nom"
+            },
+            success = {
+                title = "Succès",
+                description = "Tenue %s enregistrée"
+            }
+        },
+        update = {
+            title = "Mettre à jour la tenue",
+            description = "Enregistrer vos vêtements actuels dans une tenue existante",
+            failure = {
+                title = "Échec de la mise à jour",
+                description = "Cette tenue n'existe pas"
+            },
+            success = {
+                title = "Succès",
+                description = "La tenue %s a été mise à jour"
+            }
+        },
+        change = {
+            title = "Changer de tenue",
+            description = "Choisissez parmi toutes vos tenues %s enregistrées",
+            pDescription = "Choisissez parmi toutes vos tenues enregistrées",
+            failure = {
+                title = "Quelque chose s'est mal passé",
+                description = "La tenue que vous essayez de changer n'a pas d'apparence de base",
+            }
+        },
+        delete = {
+            title = "Supprimer la tenue",
+            description = "Supprimer une tenue enregistrée %s",
+            mDescription = "Supprimer n'importe laquelle de vos tenues enregistrées",
+            item = {
+                title = 'Supprimer "%s"',
+                description = "Modèle : %s%s"
+            },
+            success = {
+                title = "Succès",
+                description = "Tenue supprimée"
+            },
+            confirm = {
+                title = "Supprimer la tenue",
+                description = 'Supprimer "%s" ? Cette action est irréversible.',
+                confirm = "Supprimer",
+                cancel = "Annuler"
+            },
+            management = {
+                success = {
+                    title = "Succès",
+                    description = "Tenue de gestion supprimée"
+                }
+            }
+        },
+        rename = {
+            title = "Renommer la tenue",
+            description = "Donne un nouveau nom à l'une de tes tenues enregistrées",
+            dialogTitle = 'Renommer "%s"',
+            success = {
+                title = "Tenue renommée",
+                description = "La tenue s'appelle maintenant \"%s\""
+            },
+            failure = {
+                title = "Échec du renommage",
+                description = "La tenue n'a pas pu être renommée"
+            },
+            exists = {
+                title = "Échec du renommage",
+                description = "Une tenue porte déjà ce nom"
+            }
+        },
+        share = {
+            title = "Partager la tenue",
+            description = "Donne une copie d'une tenue enregistrée à un joueur proche",
+            dialogTitle = 'Partager "%s"',
+            playerLabel = "Joueur à proximité",
+            noPlayers = {
+                title = "Partager la tenue",
+                description = "Personne n'est assez proche"
+            },
+            request = {
+                title = "Tenue proposée",
+                description = '%s veut te donner une copie de la tenue "%s".',
+                accept = "Accepter",
+                decline = "Refuser"
+            },
+            sent = {
+                title = "Tenue proposée",
+                description = 'En attente que le joueur accepte "%s"'
+            },
+            notNearby = {
+                title = "Échec du partage",
+                description = "Ce joueur n'est pas assez proche"
+            },
+            busy = {
+                title = "Échec du partage",
+                description = "Ce joueur est déjà en train de décider pour une autre tenue"
+            },
+            modelMismatch = {
+                title = "Échec du partage",
+                description = "La tenue a été enregistrée sur un autre modèle de personnage"
+            },
+            expired = {
+                title = "Partage expiré",
+                description = "Le joueur n'a pas répondu à temps"
+            },
+            declined = {
+                title = "Partage refusé",
+                description = "Le joueur a refusé la tenue"
+            },
+            unavailable = {
+                title = "Échec du partage",
+                description = "La tenue n'est plus disponible"
+            },
+            failed = {
+                title = "Échec du partage",
+                description = "Le joueur n'a pas pu recevoir la tenue"
+            },
+            received = {
+                title = "Tenue reçue",
+                description = 'Enregistrée sous "%s" dans tes tenues'
+            },
+            accepted = {
+                title = "Tenue partagée",
+                description = 'Le joueur a accepté "%s"'
+            },
+            cooldown = {
+                title = "Échec du partage",
+                description = "Attends %d secondes avant de proposer une autre tenue à ce joueur"
+            }
+        },
+        pack = {
+            title = "Emballer la tenue",
+            description = "Emballe une copie d'une tenue enregistrée dans un objet",
+            itemDescription = "Tenue : %s",
+            success = {
+                title = "Tenue emballée",
+                description = '"%s" emballée'
+            },
+            failure = {
+                title = "Échec de l'emballage",
+                description = "Tu ne peux pas porter la tenue sur toi"
+            },
+            noBag = {
+                title = "Échec de l'emballage",
+                description = "Il te faut un sac à tenues pour emballer des tenues"
+            },
+            wear = {
+                failure = {
+                    title = "Impossible de porter la tenue",
+                    description = "La tenue ne correspond pas au modèle de personnage actuel"
+                }
+            }
+        },
+        group = {
+            failure = {
+                title = "Tenues de travail",
+                description = "Tu n'es pas membre de %s"
+            }
+        },
+        manage = {
+            title = "👔 | Gérer les tenues %s"
+        },
+        none = "Aucune tenue enregistrée"
+    },
+    jobOutfits = {
+        title = "Tenues de travail",
+        description = "Choisissez parmi toutes vos tenues de travail"
+    },
+    menu = {
+        returnTitle = "Retour",
+        title = "Chambre de vêtements",
+        outfitsTitle = "Tenues du joueur",
+        clothingShopTitle = "Magasin de vêtements",
+        barberShopTitle = "Salon de coiffure",
+        tattooShopTitle = "Salon de tatouage",
+        surgeonShopTitle = "Chirurgien esthétique"
+    },
+    clothing = {
+        title = "Acheter des vêtements - %d $",
+        titleNoPrice = "Changer de vêtements",
+        options = {
+            title = "👔 | Options de magasin de vêtements",
+            description = "Choisissez parmi une large gamme d'articles à porter"
+        },
+        outfits = {
+            title = "👔 | Options de tenue",
+            civilian = {
+                title = "Tenue civile",
+                description = "Mettre vos vêtements"
+            }
+        }
+    },
+    commands = {
+        reloadskin = {
+            title = "Recharger votre personnage",
+            failure = {
+                title = "Erreur",
+                description = "Vous ne pouvez pas utiliser reloadskin pour le moment"
+            }
+        },
+        clearstuckprops = {
+            title = "Supprimer tous les accessoires attachés à l'entité",
+            failure = {
+                title = "Erreur",
+                description = "Vous ne pouvez pas utiliser clearstuckprops pour le moment"
+            }
+        },
+        pedmenu = {
+            title = "Ouvrir / Donner le menu de vêtements",
+            failure = {
+                title = "Erreur",
+                description = "Joueur non connecté"
+            }
+        },
+        joboutfits = {
+            title = "Ouvre le menu des tenues de travail"
+        },
+        gangoutfits = {
+            title = "Ouvre le menu des tenues de gang"
+        },
+        bossmanagedoutfits = {
+            title = "Ouvre le menu des tenues gérées par le patron"
+        },
+        starteroutfits = {
+            title = "Gérer les tenues de départ proposées aux nouveaux personnages"
+        }
+    },
+    starterOutfits = {
+        title = "Tenues de départ",
+        add = {
+            title = "Ajouter le look actuel",
+            description = "Propose les vêtements que tu portes aux nouveaux personnages de ce ped",
+            name = "Nom de la tenue"
+        },
+        delete = {
+            title = "Supprimer la tenue de départ",
+            description = 'Retirer "%s" des tenues de départ ?'
+        },
+        added = {
+            title = "Tenue de départ ajoutée",
+            description = '"%s" est proposée aux nouveaux personnages'
+        },
+        deleted = {
+            title = "Tenue de départ retirée",
+            description = "\"%s\" n'est plus proposée"
+        },
+        failed = {
+            title = "Non enregistré",
+            description = "La tenue de départ n'a pas pu être enregistrée"
+        }
+    },
+    textUI = {
+        clothing = "Magasin de vêtements - Prix : %d $",
+        barber = "Barbier - Prix : %d $",
+        tattoo = "Boutique de tatouages - Prix : %d $",
+        surgeon = "Chirurgien plasticien - Prix : %d $",
+        clothingRoom = "Chambre d'habillage",
+        playerOutfitRoom = "Tenues"
+    },
+    migrate = {
+        success = {
+            title = "Succès",
+            description = "%s skins ont été migrées",
+            descriptionSingle = "Skin migré"
+        },
+        skip = {
+            title = "Information",
+            description = "Skin ignoré"
+        },
+        typeError = {
+            title = "Erreur",
+            description = "Type invalide"
+        }
+    },
+    purchase = {
+        notFreemode = {
+            title = "Indisponible",
+            description = "Ce magasin est réservé aux personnages freemode"
+        },
+        tattoo = {
+            success = {
+                title = "Succès",
+                description = "Tatouage %s acheté pour %s$"
+            },
+            failure = {
+                title = "Échec de l'application du tatouage",
+                description = "Vous n'avez pas assez d'argent !"
+            },
+            refund = {
+                title = "Remboursement",
+                description = "$%s remboursés pour %s tatouage(s) non conservé(s)"
+            }
+        },
+        store = {
+            success = {
+                title = "Succès",
+                description = "Don de %s$ à %s !"
+            },
+            failure = {
+                title = "Exploitation !",
+                description = "Vous n'avez pas assez d'argent ! Vous avez essayé d'exploiter le système !"
+            },
+            notAtStore = {
+                title = "Échec de l'achat",
+                description = "Tu dois être au magasin pour acheter ceci"
+            }
+        }
+    }
+}

@@ -26,3 +26,7 @@ GitHub for the recipe to download its core and systems resources. The upstream
 
 Admin command permissions are configured in `server.cfg`. Assign trusted
 administrators to `group.admin` by adding their license identifier there.
+
+The server license key is loaded from `server.local.cfg`, which is excluded
+from Git. Copy `server.local.cfg.example` to `server.local.cfg` on the server
+and set `sv_licenseKey` there. Keep the real key out of committed files.

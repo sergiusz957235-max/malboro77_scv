@@ -22,7 +22,7 @@ client_scripts {
 }
 
 dependencies {
-    'addon_vehicles',
+    'addon_cars',
     'my_core',
     'ox_lib',
     'ox_target',
