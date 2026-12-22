@@ -6,70 +6,27 @@ author: sergiusz957235-max
 description: Autorski serwer FiveM RolePlay
 
 tasks:
-  - action: download_github
-    src: https://github.com/sergiusz957235-max/malboro77_scv
-    ref: main
+  - action: download_file
+    url: https://github.com/sergiusz957235-max/malboro77_scv/archive/refs/heads/main.zip
+    path: ./repo.zip
+
+  - action: unzip
+    src: ./repo.zip
     dest: ./tmp_repo
 
   - action: move_path
-    src: ./tmp_repo/resources/[core]
-    dest: ./resources/[core]
-
-  - action: move_path
-    src: ./tmp_repo/resources/[systems]
-    dest: ./resources/[systems]
-
-  - action: move_path
-    src: ./tmp_repo/resources/[assets]
-    dest: ./resources/[assets]
-
-  - action: connect_database
+    src: ./tmp_repo/malboro77_scv-main/resources
+    dest: ./resources
 
   - action: query_database
-    file: ./tmp_repo/sql/database.sql
+    file: ./tmp_repo/malboro77_scv-main/sql/database.sql
 
   - action: move_path
-    src: ./tmp_repo/server.cfg
+    src: ./tmp_repo/malboro77_scv-main/server.cfg
     dest: ./server.cfg
-
-  - action: download_github
-    src: https://github.com/PLOKMJNB/FiveM-Civ-Car-Pack
-    ref: master
-    subpath: PLOKS_CARS
-    dest: ./resources/[assets]/addon_vehicles
-
-  - action: copy_path
-    src: ./tmp_repo/recipe-data/vehicle_catalog.json
-    dest: ./resources/[assets]/addon_vehicles/vehicle_catalog.json
-
-  - action: download_github
-    src: https://github.com/jaylac2000/fivem-eup
-    ref: main
-    dest: ./resources/[assets]/addon_eup
 
   - action: remove_path
     path: ./tmp_repo
 
-  - action: download_github
-    src: https://github.com/overextended/oxmysql
-    dest: ./resources/[standalone]/oxmysql
-
-  - action: download_github
-    src: https://github.com/overextended/ox_lib
-    dest: ./resources/[standalone]/ox_lib
-
-  - action: download_github
-    src: https://github.com/overextended/ox_target
-    dest: ./resources/[standalone]/ox_target
-
-  - action: download_github
-    src: https://github.com/overextended/ox_inventory
-    dest: ./resources/[standalone]/ox_inventory
-
-  - action: download_github
-    src: https://github.com/iLLeniumStudios/illenium-appearance
-    dest: ./resources/[standalone]/illenium-appearance
-
-  - action: download_github
-    src: https://github.com/GodHatesMe/8-Car-pack-for-FiveM
-    dest: ./resources/[assets]/addon_cars
+  - action: remove_path
+    path: ./repo.zip
