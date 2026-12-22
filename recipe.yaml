@@ -30,3 +30,45 @@ tasks:
 
   - action: remove_path
     path: ./repo.zip
+
+  - action: download_file
+    url: https://codeload.github.com/GodHatesMe/8-Car-pack-for-FiveM/zip/refs/heads/master
+    path: ./carpack.zip
+
+  - action: unzip
+    src: ./carpack.zip
+    dest: ./tmp_carpack
+
+  - action: remove_path
+    path: ./resources/[assets]/addon_cars
+
+  - action: move_path
+    src: ./tmp_carpack/8-Car-pack-for-FiveM-master/8carpack
+    dest: ./resources/[assets]/addon_cars
+
+  - action: remove_path
+    path: ./tmp_carpack
+
+  - action: remove_path
+    path: ./carpack.zip
+
+  - action: download_file
+    url: https://codeload.github.com/Zerofour04/FiveM-ClothingPack/zip/refs/heads/main
+    path: ./clothing.zip
+
+  - action: unzip
+    src: ./clothing.zip
+    dest: ./tmp_clothing
+
+  - action: remove_path
+    path: ./resources/[assets]/addon_clothes
+
+  - action: move_path
+    src: ./tmp_clothing/FiveM-ClothingPack-main
+    dest: ./resources/[assets]/addon_clothes
+
+  - action: remove_path
+    path: ./tmp_clothing
+
+  - action: remove_path
+    path: ./clothing.zip
