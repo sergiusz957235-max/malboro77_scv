@@ -1,0 +1,116 @@
+$schema: https://raw.githubusercontent.com/citizenfx/txAdmin/master/config/recipe.json
+name: malboro77_scv
+version: 1.0.0
+author: sergiusz957235-max
+description: Standalone FiveM server. The project repository must be publicly accessible to txAdmin.
+
+variables:
+  dbHost: localhost
+  dbUsername: root
+  dbPassword: ""
+  dbName: null
+
+tasks:
+  - action: download_github
+    src: sergiusz957235-max/malboro77_scv
+    ref: main
+    dest: ./tmp/malboro77_scv
+
+  - action: copy_path
+    src: ./tmp/malboro77_scv/resources/[core]
+    dest: ./resources/[core]
+
+  - action: copy_path
+    src: ./tmp/malboro77_scv/resources/[systems]
+    dest: ./resources/[systems]
+
+  - action: copy_path
+    src: ./tmp/malboro77_scv/resources/[assets]
+    dest: ./resources/[assets]
+
+  - action: copy_path
+    src: ./tmp/malboro77_scv/sql
+    dest: ./sql
+
+  - action: download_github
+    src: PLOKMJNB/FiveM-Civ-Car-Pack
+    ref: master
+    subpath: PLOKS_CARS
+    dest: ./resources/[assets]/addon_vehicles
+
+  - action: copy_path
+    src: ./tmp/malboro77_scv/recipe-data/vehicle_catalog.json
+    dest: ./resources/[assets]/addon_vehicles/vehicle_catalog.json
+
+  - action: download_github
+    src: jaylac2000/fivem-eup
+    ref: main
+    dest: ./resources/[assets]/addon_eup
+
+  - action: download_github
+    src: overextended/oxmysql
+    ref: main
+    dest: ./resources/[standalone]/oxmysql
+
+  - action: download_github
+    src: overextended/ox_lib
+    ref: main
+    dest: ./resources/[standalone]/ox_lib
+
+  - action: download_github
+    src: overextended/ox_target
+    ref: main
+    dest: ./resources/[standalone]/ox_target
+
+  - action: download_github
+    src: overextended/ox_inventory
+    ref: main
+    dest: ./resources/[standalone]/ox_inventory
+
+  - action: download_github
+    src: iLLeniumStudios/illenium-appearance
+    ref: main
+    dest: ./resources/[standalone]/illenium-appearance
+
+  - action: connect_database
+
+  - action: query_database
+    file: ./sql/database.sql
+
+  - action: write_file
+    file: ./server.cfg
+    data: |
+      endpoint_add_tcp "{{serverEndpoints}}"
+      endpoint_add_udp "{{serverEndpoints}}"
+
+      set mysql_connection_string "{{dbConnectionString}}"
+      sv_licenseKey "{{svLicense}}"
+      sv_hostname "{{serverName}}"
+      sets sv_projectName "malboro77_scv"
+      sets sv_projectDesc "Standalone FiveM server"
+      sv_maxclients "{{maxClients}}"
+      set onesync on
+
+      ensure oxmysql
+      ensure ox_lib
+      ensure ox_target
+      ensure my_core
+      ensure addon_vehicles
+      ensure addon_cars
+      ensure addon_clothes
+      ensure addon_eup
+      ensure custom_clothes_template
+      ensure ox_inventory
+      ensure illenium-appearance
+      ensure my_bridge
+      ensure my_garages
+      ensure my_jobs
+      ensure my_factions
+      ensure my_crime
+
+      add_ace group.admin command.setjob allow
+      add_ace group.admin command.givemoney allow
+      add_ace group.admin command.car allow
+      add_ace group.admin command.setfaction allow
+      add_ace group.admin command.addcrime allow
+      add_ace group.admin command.clearcrime allow
