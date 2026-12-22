@@ -32,6 +32,21 @@ tasks:
     src: ./tmp_repo/server.cfg
     dest: ./server.cfg
 
+  - action: download_github
+    src: https://github.com/PLOKMJNB/FiveM-Civ-Car-Pack
+    ref: master
+    subpath: PLOKS_CARS
+    dest: ./resources/[assets]/addon_vehicles
+
+  - action: copy_path
+    src: ./tmp_repo/recipe-data/vehicle_catalog.json
+    dest: ./resources/[assets]/addon_vehicles/vehicle_catalog.json
+
+  - action: download_github
+    src: https://github.com/jaylac2000/fivem-eup
+    ref: main
+    dest: ./resources/[assets]/addon_eup
+
   - action: remove_path
     path: ./tmp_repo
 
