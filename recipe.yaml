@@ -19,7 +19,7 @@ tasks:
     dest: ./resources
 
   - action: query_database
-    file: ./tmp_repo/malboro77_scv-main/resources/[core]/my_core/database.sql
+    file: ./tmp_repo/malboro77_scv-main/sql/database.sql
 
   - action: query_database
     file: ./tmp_repo/malboro77_scv-main/resources/[core]/my_core/migrations/001_character_needs.sql
