@@ -10,13 +10,13 @@ Config.routingBucketBase = 77000
 Config.houses = {
     {
         id = 'white_mansion',
-        label = 'White Mansion (Vinewood Hills)',
-        coords = vector4(-174.12, 497.65, 137.65, 0.0),
+        label = 'White Mansion',
+        coords = vector4(-2983.5918, 725.776, 30.055016, 0.0),
         price = 1500000,
         isMLO = true,
-        doorCoords = vector3(-174.12, 497.65, 137.65),
-        stashCoords = vector3(-171.80, 495.65, 137.65),
-        wardrobeCoords = vector3(-170.40, 496.80, 137.65),
+        doorCoords = vector3(-2983.5918, 725.776, 30.055016),
+        stashCoords = vector3(-2998.0, 714.0, 27.5),
+        wardrobeCoords = vector3(-2993.0, 714.0, 27.5),
     },
     {
         id = 'motel_room_1',
