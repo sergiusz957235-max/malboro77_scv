@@ -23,6 +23,10 @@ client_scripts {
 
 dependencies {
     'my_core',
+    'my_bridge',
     'ox_lib',
+    'ox_target',
+    'ox_inventory',
+    'illenium-appearance',
     'oxmysql',
 }

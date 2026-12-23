@@ -24,4 +24,5 @@ client_scripts {
 dependencies {
     'ox_lib',
     'oxmysql',
+    'bob74_ipl',
 }

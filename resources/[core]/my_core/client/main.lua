@@ -138,6 +138,23 @@ end, false)
 CreateThread(function()
     Wait(1500)
 
+    if GetResourceState('bob74_ipl') ~= 'started' then
+        print('[my_core] bob74_ipl nie jest uruchomiony; wnętrze Pillbox nie zostało zainicjalizowane.')
+    else
+        local success, failure = pcall(function()
+            local hospital = exports['bob74_ipl']:GetPillboxHospitalObject()
+            if type(hospital) ~= 'table' or type(hospital.Enable) ~= 'function' then
+                error('brak eksportu PillboxHospital.Enable')
+            end
+
+            hospital.Enable(true)
+        end)
+
+        if not success then
+            print(('[my_core] Nie udało się zainicjalizować Pillbox z bob74_ipl: %s'):format(failure))
+        end
+    end
+
     local result = lib.callback.await('my_core:server:loadCharacter', false)
     if result and result.status == 'loaded' then
         finishCharacterLoad(result.player)

@@ -4,6 +4,11 @@ local function getPlayer(source)
     return exports['my_core']:GetPlayer(source)
 end
 
+local function isNear(source, coords, radius)
+    local ped = GetPlayerPed(source)
+    return ped ~= 0 and #(GetEntityCoords(ped) - coords) <= radius
+end
+
 local function notify(source, description, kind)
     if source == 0 then
         print(('[my_factions] %s'):format(description))
@@ -43,6 +48,23 @@ end
 local function loadMembership(source, player)
     memberships[source] = getMembership(player.id)
     TriggerClientEvent('my_factions:client:update', source, memberships[source])
+end
+
+local function hasFacilityAccess(source, role)
+    local membership = memberships[source]
+    return membership ~= nil and membership.name == role
+end
+
+local function isNearFacilityPoint(source, point)
+    return point and isNear(source, point.coords, Config.facilities.accessRadius)
+end
+
+local function getShopPoint(shopType)
+    for _, point in pairs(Config.facilities.points) do
+        if point.shop == shopType then
+            return point
+        end
+    end
 end
 
 AddEventHandler('my_core:server:characterLoaded', loadMembership)
@@ -103,6 +125,64 @@ lib.callback.register('my_factions:server:getMembership', function(source)
     end
 
     return { success = true, membership = memberships[source] }
+end)
+
+lib.callback.register('my_factions:server:authorizePoint', function(source, pointId)
+    local point = type(pointId) == 'string' and Config.facilities.points[pointId]
+    if not point or not hasFacilityAccess(source, point.role) then
+        return { success = false, message = 'Nie masz uprawnień do tej służby.' }
+    end
+
+    if not isNearFacilityPoint(source, point) then
+        return { success = false, message = 'Podejdź do punktu służbowego.' }
+    end
+
+    return { success = true }
+end)
+
+lib.callback.register('my_factions:server:spawnPoliceVehicle', function(source, model)
+    local point = Config.facilities.points.police_garage
+    if type(model) ~= 'string' or not Config.facilities.vehicles[model]
+        or not hasFacilityAccess(source, 'police')
+        or not isNearFacilityPoint(source, point) then
+        return { success = false, message = 'Nie możesz pobrać tego radiowozu.' }
+    end
+
+    return {
+        success = true,
+        model = model,
+        spawn = point.spawn,
+    }
+end)
+
+exports.ox_inventory:registerHook('openShop', function(payload)
+    local point = getShopPoint(payload.shopType)
+    if not point then
+        return
+    end
+
+    return hasFacilityAccess(payload.source, point.role)
+        and isNearFacilityPoint(payload.source, point)
+end)
+
+exports.ox_inventory:registerHook('buyItem', function(payload)
+    local point = getShopPoint(payload.shopType)
+    if not point then
+        return
+    end
+
+    local source = payload.source
+    if not hasFacilityAccess(source, point.role) or not isNearFacilityPoint(source, point) then
+        return false
+    end
+
+    if payload.shopType == 'PoliceArmoury' and payload.itemName == 'WEAPON_CARBINERIFLE' then
+        local membership = memberships[source]
+        local factionRank = membership and membership.name == 'police' and membership.rank or 0
+        if factionRank < 3 then
+            return false
+        end
+    end
 end)
 
 lib.addCommand('setfaction', {
